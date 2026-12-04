@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <title>Signing in – MailManager</title>
+    <link rel="stylesheet" href="style.css" />
+    <script>
+      // Google returns here after sign-in. The sign-in request (state) names the MailManager panel that started it;
+      // the answer is passed on to that panel's callback, which checks the request and exchanges the code itself.
+      // This page only forwards: it never sees a token and keeps nothing.
+      (function () {
+        var CALLBACK_PATH = '/api/accounts/google/callback';
+        var params = new URLSearchParams(location.search);
+        var state = params.get('state') || '';
+        var dot = state.indexOf('.');
+        var target = null;
+        try {
+          var encoded = state.slice(dot + 1).replace(/-/g, '+').replace(/_/g, '/');
+          while (encoded.length % 4) encoded += '=';
+          var url = new URL(atob(encoded));
+          if (dot > 0 && (url.protocol === 'http:' || url.protocol === 'https:') && url.pathname === CALLBACK_PATH && !url.search && !url.hash)
+            target = url;
+        } catch (e) {}
+        if (!target) {
+          document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('status').textContent =
+              'This sign-in response does not belong to a MailManager sign-in. Start the sign-in again in MailManager.';
+          });
+          return;
+        }
+        target.search = location.search;
+        location.replace(target.href);
+      })();
+    </script>
+  </head>
+  <body>
+    <h1>MailManager</h1>
+    <p id="status">Returning to MailManager…</p>
+  </body>
+</html>
